@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuración - SVN Staging Tool</title>
+  <link rel="stylesheet" href="../popup/popup.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="options-body">
+  <div class="options-container">
+    <header class="options-header">
+      <div class="header-brand">
+        <img src="../icons/icon48.png" alt="Logo" class="app-logo">
+        <div>
+          <h1 class="app-title">SVN Staging Tool</h1>
+          <p class="app-subtitle">Panel de Configuración y Gestión de Perfiles · <span class="author-tag">@jfarenas</span></p>
+        </div>
+      </div>
+      <div class="header-status">
+        <div class="master-toggle-container">
+          <label class="switch">
+            <input type="checkbox" id="masterToggle">
+            <span class="slider round"></span>
+          </label>
+          <span id="masterStatusText" class="status-label off">Inactivo</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="options-grid">
+      <!-- Sidebar / Navigation -->
+      <aside class="options-sidebar">
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-view="view-profiles">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" /></svg>
+            Perfiles de Entorno
+          </button>
+          <button class="nav-item" data-view="view-backups">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+            Importar / Exportar
+          </button>
+          <button class="nav-item" data-view="view-guide">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+            Guía de Navegadores
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="options-main">
+        <!-- View: Profiles -->
+        <section id="view-profiles" class="view-panel active">
+          <div class="view-header">
+            <div>
+              <h2>Perfiles Configurados</h2>
+              <p class="view-subtitle">Selecciona el perfil activo o personaliza los encabezados inyectados.</p>
+            </div>
+            <button id="btnNewProfile" class="btn btn-primary">
+              + Nuevo Perfil
+            </button>
+          </div>
+
+          <div id="profilesList" class="profiles-list-full">
+            <!-- Cards generadas -->
+          </div>
+        </section>
+
+        <!-- View: Import / Export -->
+        <section id="view-backups" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h2>Importar / Exportar Perfiles</h2>
+              <p class="view-subtitle">Guarda copias de seguridad de tus perfiles o impórtalos en otro navegador.</p>
+            </div>
+          </div>
+
+          <div class="backup-cards">
+            <div class="backup-card">
+              <h3>Exportar Configuración</h3>
+              <p>Descarga un archivo JSON con todos los perfiles de QA, PDN y personalizados.</p>
+              <div class="backup-actions">
+                <button id="btnDownloadJson" class="btn btn-primary">📥 Descargar JSON</button>
+                <button id="btnCopyJson" class="btn btn-secondary">📋 Copiar al Portapapeles</button>
+              </div>
+            </div>
+
+            <div class="backup-card">
+              <h3>Importar Configuración</h3>
+              <p>Carga un archivo de perfiles previamente exportado.</p>
+              <input type="file" id="importFileInput" accept=".json,application/json" class="file-input-btn">
+              <div class="import-options mt-2">
+                <label class="radio-label">
+                  <input type="radio" name="importModeOptions" value="merge" checked>
+                  <span>Combinar con perfiles existentes</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="importModeOptions" value="replace">
+                  <span>Reemplazar todos los perfiles</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="backup-card full-width">
+              <h3>Restaurar Perfiles Oficiales SVN</h3>
+              <p>Restaura los perfiles oficiales por defecto con sus URLs correspondientes:</p>
+              <ul class="default-list">
+                <li><strong>svn Staging QA:</strong> <code>aws-cf-cd-svn-qa-ef51z7d4</code> = <code>ACA8CD38-84A3-4093-B85F-BD5383629989</code> <br><small>URL: <code>https://canalnegocios-qa.apps.ambientesbc.com/</code></small></li>
+                <li><strong>svn Staging PDN:</strong> <code>aws-cf-cd-svn-pdn-nxa68kau</code> = <code>BU3GGKTK-1X9U-M4ZW-MMXZ-QC81CZ8QH97P</code> <br><small>URL: <code>https://svnegocios.apps.bancolombia.com/</code></small></li>
+              </ul>
+              <button id="btnResetDefaults" class="btn btn-secondary mt-2">🔄 Restaurar Valores por Defecto</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Browser Guide -->
+        <section id="view-guide" class="view-panel">
+          <div class="view-header">
+            <div>
+              <h2>Compatibilidad e Instalación Cross-Browser</h2>
+              <p class="view-subtitle">Instrucciones para instalar la extensión en cada navegador.</p>
+            </div>
+          </div>
+
+          <div class="guide-cards">
+            <div class="guide-card">
+              <h3>🌐 Google Chrome / Brave / Edge / Opera</h3>
+              <ol>
+                <li>Abre la página de extensiones (<code>chrome://extensions</code>, <code>edge://extensions</code>, <code>brave://extensions</code>).</li>
+                <li>Activa el <strong>Modo de desarrollador</strong> (esquina superior derecha).</li>
+                <li>Haz clic en <strong>Cargar descomprimida</strong> (Load unpacked).</li>
+                <li>Selecciona la carpeta raíz de este proyecto (<code>D:\proyectos\stagingSVN</code>).</li>
+              </ol>
+            </div>
+
+            <div class="guide-card">
+              <h3>🦊 Mozilla Firefox</h3>
+              <ol>
+                <li>Abre <code>about:debugging#/runtime/this-firefox</code> en la barra de direcciones.</li>
+                <li>Haz clic en <strong>Cargar complemento temporal</strong> (Load Temporary Add-on).</li>
+                <li>Selecciona el archivo <code>manifest.json</code> de la carpeta del proyecto.</li>
+              </ol>
+            </div>
+
+            <div class="guide-card">
+              <h3>🧭 Apple Safari (macOS / iOS)</h3>
+              <ol>
+                <li>Convierte la extensión para Safari usando Xcode command-line tool:
+                  <br><code>xcrun safari-web-extension-converter /ruta/a/stagingSVN</code>
+                </li>
+                <li>O abre Xcode y compila el proyecto de Safari Web Extension generado.</li>
+                <li>En Safari: Preferencias &gt; Avanzado &gt; Marcar "Mostrar menú Desarrollo", luego activar la extensión en Desarrollador &gt; Permitir extensiones no firmadas.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Perfil -->
+  <div id="profileModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Editar Perfil</h2>
+        <button class="modal-close" id="btnCloseProfileModal">&times;</button>
+      </div>
+      <form id="profileForm" class="modal-body">
+        <input type="hidden" id="profileId">
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="profileName">Nombre del Perfil <span class="required">*</span></label>
+            <input type="text" id="profileName" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="profileBadge">Etiqueta Badge</label>
+            <input type="text" id="profileBadge" maxlength="4">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Color</label>
+          <div class="color-picker-row">
+            <input type="color" id="profileColor" value="#0284c7" class="color-input">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="profileDomains">Dominios Destino (separados por coma)</label>
+          <input type="text" id="profileDomains" placeholder="canalnegocios-qa.apps.ambientesbc.com">
+          <small class="field-hint">Aplica la inyección automáticamente al navegar a estos dominios.</small>
+        </div>
+
+        <div class="form-group">
+          <div class="headers-header">
+            <label>Encabezados HTTP (Headers) <span class="required">*</span></label>
+            <button type="button" id="btnAddHeaderRow" class="btn btn-xs btn-outline">+ Agregar Header</button>
+          </div>
+          <div id="headersContainer" class="headers-container"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelProfile">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" style="display: none;"></div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

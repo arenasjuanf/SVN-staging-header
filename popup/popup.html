@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SVN Staging Tool</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="../icons/icon32.png" alt="Logo" class="app-logo">
+        <div>
+          <h1 class="app-title">SVN Staging Tool</h1>
+          <p class="app-subtitle">QA & PDN Manager · <span class="author-tag">@jfarenas</span></p>
+        </div>
+      </div>
+      
+      <!-- Master Switch -->
+      <div class="master-toggle-container">
+        <label class="switch" title="Activar / Desactivar inyección de headers">
+          <input type="checkbox" id="masterToggle">
+          <span class="slider round"></span>
+        </label>
+        <span id="masterStatusText" class="status-label off">Inactivo</span>
+      </div>
+    </header>
+
+    <!-- Active Banner -->
+    <div id="activeBanner" class="active-banner disabled">
+      <div class="banner-icon" id="bannerIcon">⚡</div>
+      <div class="banner-content">
+        <div class="banner-title" id="bannerTitle">Inyección Desactivada</div>
+        <div class="banner-subtitle" id="bannerSubtitle">Activa el interruptor para aplicar los encabezados</div>
+      </div>
+      <span id="bannerBadge" class="profile-badge-pill" style="display: none;">QA</span>
+    </div>
+
+    <!-- Toolbar / Search -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar perfil o header...">
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btnNewProfile" class="btn btn-primary" title="Crear nuevo perfil">
+          <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon">
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+          Nuevo
+        </button>
+        <button id="btnImportExport" class="btn btn-secondary" title="Importar o Exportar perfiles">
+          <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon">
+            <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
+          </svg>
+          Copias
+        </button>
+      </div>
+    </div>
+
+    <!-- Profiles List -->
+    <main class="profiles-section">
+      <div id="profilesList" class="profiles-list">
+        <!-- Generado dinámicamente -->
+      </div>
+      <div id="emptyProfiles" class="empty-state" style="display: none;">
+        <p>No se encontraron perfiles que coincidan.</p>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="dot-indicator" id="footerDot"></span>
+        <span id="footerText">Inyección de Headers Lista</span>
+      </div>
+      <div class="footer-right">
+        <button id="btnResetDefaults" class="btn-text" title="Restablecer perfiles SVN QA y PDN por defecto">
+          Restaurar Defaults
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Crear / Editar Perfil -->
+  <div id="profileModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Nuevo Perfil</h2>
+        <button class="modal-close" id="btnCloseProfileModal">&times;</button>
+      </div>
+      
+      <form id="profileForm" class="modal-body">
+        <input type="hidden" id="profileId">
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="profileName">Nombre del Perfil <span class="required">*</span></label>
+            <input type="text" id="profileName" placeholder="Ej. svn Staging QA" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="profileBadge">Etiqueta Badge</label>
+            <input type="text" id="profileBadge" placeholder="QA" maxlength="4">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Color de Identificación</label>
+          <div class="color-picker-row">
+            <input type="color" id="profileColor" value="#0284c7" class="color-input">
+            <div class="color-presets">
+              <button type="button" class="color-preset-btn" style="background:#0284c7" data-color="#0284c7" title="Azul Cielo"></button>
+              <button type="button" class="color-preset-btn" style="background:#16a34a" data-color="#16a34a" title="Verde Esmeralda"></button>
+              <button type="button" class="color-preset-btn" style="background:#8b5cf6" data-color="#8b5cf6" title="Púrpura"></button>
+              <button type="button" class="color-preset-btn" style="background:#f59e0b" data-color="#f59e0b" title="Ámbar"></button>
+              <button type="button" class="color-preset-btn" style="background:#ef4444" data-color="#ef4444" title="Rojo"></button>
+              <button type="button" class="color-preset-btn" style="background:#06b6d4" data-color="#06b6d4" title="Cian"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Encabezados -->
+        <div class="form-group">
+          <div class="headers-header">
+            <label>Encabezados HTTP (Headers) <span class="required">*</span></label>
+            <button type="button" id="btnAddHeaderRow" class="btn btn-xs btn-outline">
+              + Agregar Header
+            </button>
+          </div>
+          <div id="headersContainer" class="headers-container">
+            <!-- Filas dinámicas de encabezados -->
+          </div>
+        </div>
+
+        <!-- Opciones Avanzadas (Colapsable) -->
+        <details class="advanced-settings">
+          <summary>Opciones Avanzadas de Filtrado de URL</summary>
+          <div class="advanced-content">
+            <div class="form-group">
+              <label for="profileUrlFilter">Filtro de URL (Pattern)</label>
+              <input type="text" id="profileUrlFilter" placeholder="*" value="*">
+              <small class="field-hint">Usa <code>*</code> para aplicar a todas las URLs, o patrones específicos como <code>*://*.tudominio.com/*</code></small>
+            </div>
+            <div class="form-group">
+              <label for="profileDomains">Dominios Destino (Opcional, separados por coma)</label>
+              <input type="text" id="profileDomains" placeholder="ejemplo.com, svn.empresa.com">
+              <small class="field-hint">Deja vacío para aplicar a cualquier dominio que coincida con el filtro.</small>
+            </div>
+          </div>
+        </details>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelProfile">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveProfile">Guardar Perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Importar / Exportar / Copias -->
+  <div id="importExportModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Gestión de Perfiles (Importar / Exportar)</h2>
+        <button class="modal-close" id="btnCloseImportExportModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="tab-export">Exportar</button>
+          <button class="tab-btn" data-tab="tab-import">Importar</button>
+          <button class="tab-btn" data-tab="tab-defaults">Perfiles por Defecto</button>
+        </div>
+
+        <!-- Tab Exportar -->
+        <div id="tab-export" class="tab-pane active">
+          <p class="tab-desc">Descarga o copia toda tu configuración y perfiles de Staging en formato JSON.</p>
+          <div class="export-actions">
+            <button id="btnDownloadJson" class="btn btn-primary btn-block">
+              📥 Descargar archivo JSON (.json)
+            </button>
+            <button id="btnCopyJsonClipboard" class="btn btn-secondary btn-block">
+              📋 Copiar JSON al portapapeles
+            </button>
+          </div>
+          <div class="form-group mt-3">
+            <label>Vista previa del JSON:</label>
+            <textarea id="exportPreviewJson" class="json-preview" readonly></textarea>
+          </div>
+        </div>
+
+        <!-- Tab Importar -->
+        <div id="tab-import" class="tab-pane">
+          <p class="tab-desc">Importa perfiles desde un archivo JSON exportado previamente.</p>
+          
+          <div class="file-dropzone" id="fileDropzone">
+            <input type="file" id="importFileInput" accept=".json,application/json" class="file-input">
+            <div class="dropzone-text">
+              <svg viewBox="0 0 24 24" class="dropzone-icon" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <span>Haz clic o arrastra un archivo <strong>.json</strong> aquí</span>
+            </div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label for="importTextarea">O pega el contenido JSON directamente:</label>
+            <textarea id="importTextarea" class="json-preview" placeholder="Pega aquí el JSON..."></textarea>
+          </div>
+
+          <div class="import-mode-selector">
+            <label class="radio-label">
+              <input type="radio" name="importMode" value="merge" checked>
+              <span><strong>Combinar:</strong> Conservar los actuales y agregar/actualizar los importados.</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="importMode" value="replace">
+              <span><strong>Reemplazar:</strong> Borrar los perfiles actuales y dejar solo los importados.</span>
+            </label>
+          </div>
+
+          <button id="btnExecuteImport" class="btn btn-primary btn-block mt-3">
+            Aplicar Importación
+          </button>
+        </div>
+
+        <!-- Tab Defaults -->
+        <div id="tab-defaults" class="tab-pane">
+          <p class="tab-desc">Restaura los perfiles oficiales predeterminados para SVN Staging:</p>
+          <div class="default-cards-preview">
+            <div class="preview-item">
+              <div class="preview-title-row">
+                <strong>svn Staging QA</strong>
+                <span class="preview-domain">canalnegocios-qa.apps.ambientesbc.com</span>
+              </div>
+              <div class="code-tag">aws-cf-cd-svn-qa-ef51z7d4 : ACA8CD38-84A3-4093-B85F-BD5383629989</div>
+            </div>
+            <div class="preview-item">
+              <div class="preview-title-row">
+                <strong>svn Staging PDN</strong>
+                <span class="preview-domain">svnegocios.apps.bancolombia.com</span>
+              </div>
+              <div class="code-tag">aws-cf-cd-svn-pdn-nxa68kau : BU3GGKTK-1X9U-M4ZW-MMXZ-QC81CZ8QH97P</div>
+            </div>
+          </div>
+
+          <div class="reset-actions mt-3">
+            <button id="btnRestoreKeepCustom" class="btn btn-primary btn-block">
+              Restaurar Defaults (Manteniendo perfiles propios)
+            </button>
+            <button id="btnRestoreFullReset" class="btn btn-danger btn-block mt-2">
+              Reinicio Total a Valores de Fábrica
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" style="display: none;"></div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
